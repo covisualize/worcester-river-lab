@@ -134,10 +134,10 @@ export function createIntel(ctx) {
     $('#intel-body [data-go-history]')?.addEventListener('click', () => { close(); ctx.go('history', { station: PRIMARY }); });
     // Header badge
     const btn = $('#intel-open'), b = $('#intel-badge');
-    btn.dataset.k = top ? SEVERITY[top.severityLevel].key : 'clear';
+    btn.dataset.k = !live.floods ? 'unknown' : top ? SEVERITY[top.severityLevel].key : 'clear';
     b.hidden = !local.length;
     b.textContent = local.length;
-    btn.title = live.floods ? `${local.length} flood warning(s)/alert(s) near Worcester${remote.length ? `; ${remote.length} elsewhere within ${RULES.warningRadiusKm} km` : ''}` : 'Flood information';
+    btn.title = live.floods ? `${local.length} flood warning(s)/alert(s) near Worcester${remote.length ? `; ${remote.length} elsewhere within ${RULES.warningRadiusKm} km` : ''}` : live.floodsError ? 'Flood warning status unavailable' : 'Flood information';
   }
 
   async function loadArchive() {

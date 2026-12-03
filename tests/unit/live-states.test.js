@@ -188,3 +188,31 @@ test('EA unreachable and no snapshot shipped: an honest error, not an empty "liv
   assert.equal(live.status.mode, 'error');
   assert.equal(gaugesWithReadings(), 0);
 });
+
+test('clears a previously empty or active warning result on failure, keeps river levels, then recovers', async () => {
+  const failed = u => /\/id\/floods\?/.test(u) && 503;
+  for (const initial of [[], [ALERT_NEAR]]) {
+    api.resetForTests();
+    installEA({ floods: initial });
+    live = createLive();
+    await live.refresh();
+    assert.equal(live.floods.items.length, initial.length);
+    const lastReading = live.latestOf('2085');
+    let observedUnavailable = false;
+    live.on('update', detail => {
+      if (detail.warnings && live.floods === null && live.floodsError) observedUnavailable = true;
+    });
+    installEA({ fail: failed });
+    await live.refresh({ manual: true });
+    assert.equal(live.floods, null, 'do not display the cached outcome as current');
+    assert.match(live.floodsError, /error 503/);
+    assert.equal(live.status.mode, 'live');
+    assert.deepEqual(live.latestOf('2085'), lastReading);
+    assert.ok(observedUnavailable, 'the warning update is published separately from the gauge result');
+    installEA({ floods: [ALERT_NEAR] });
+    await live.refresh({ manual: true });
+    assert.equal(live.floodsError, null);
+    assert.equal(live.floods.items.length, 1);
+    live.stop();
+  }
+});

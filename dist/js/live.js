@@ -73,8 +73,20 @@ export function createLive({ demo = null } = {}) {
           if (s.levelMeasure) api.getReadings(s.levelMeasure, since).catch(() => {});
           drawEarly();
         };
-        const floodsP = api.getFloods().then(f => { live.floods = f; live.floodsError = null; drawEarly(); return f; });
-        const [stations, floods] = await Promise.allSettled([api.getStations({ onEach }), floodsP]);
+        const floodsP = api.getFloods({ force: manual }).then(f => {
+          const wasUnavailable = !!live.floodsError;
+          live.floods = f;
+          live.floodsError = null;
+          if (wasUnavailable && live.status.updatedAt) live.emit('update', { warnings: true });
+          else drawEarly();
+        }, error => {
+          // An old empty response is not proof of current safety. Discard the
+          // previous warning result while keeping the independently sourced river levels.
+          live.floods = null;
+          live.floodsError = error.message || 'Warnings unavailable';
+          if (live.status.updatedAt) live.emit('update', { warnings: true });
+        });
+        const [stations] = await Promise.allSettled([api.getStations({ onEach }), floodsP]);
         // A gauge whose details failed to refresh keeps its last known details (latest reading,
         // typical range): they carry their own timestamps, so the freshness labels stay honest.
         const gotMeta = stations.status === 'fulfilled' && stations.value.some(s => !s.error);
@@ -82,8 +94,6 @@ export function createLive({ demo = null } = {}) {
           live.stations = stations.value.map(s => (s.error && live.byId[s.id]?.latest ? live.byId[s.id] : s));
           live.byId = Object.fromEntries(live.stations.map(s => [s.id, s]));
         }
-        if (floods.status === 'fulfilled') { live.floods = floods.value; live.floodsError = null; }
-        else live.floodsError = floods.reason?.message || 'Warnings unavailable';
 
         // The gauges' own latest readings and the warnings are enough for an honest picture;
         // draw (again) now instead of waiting for the slow reading history.
