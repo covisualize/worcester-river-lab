@@ -183,11 +183,15 @@ export async function getRain(gaugeId, since) {
 
 /* ---------- Flood warnings & areas ---------- */
 
-export async function getFloods() {
-  const d = await getJSON(`${EA}/id/floods?lat=${HOME.lat}&long=${HOME.lng}&dist=${RULES.warningRadiusKm}`, { ttl: 60_000 });
+export async function getFloods({ force = false } = {}) {
+  const url = `${EA}/id/floods?lat=${HOME.lat}&long=${HOME.lng}&dist=${RULES.warningRadiusKm}`;
+  const d = await getJSON(url, { ttl: force ? 0 : 60_000 });
+  if (!Array.isArray(d?.items) || d.items.some(f => typeof f?.floodAreaID !== 'string' || ![1, 2, 3, 4].includes(Number(f.severityLevel)))) {
+    throw new Error('The Environment Agency returned an incomplete warnings response');
+  }
   return {
-    fetchedAt: Date.now(),
-    items: asArray(d.items).map(f => ({
+    fetchedAt: responseCache.get(url)?.at ?? Date.now(),
+    items: d.items.map(f => ({
       id: f.floodAreaID,
       area: f.description || f.floodArea?.label || f.floodAreaID,
       county: f.floodArea?.county || null,

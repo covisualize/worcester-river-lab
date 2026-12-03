@@ -121,3 +121,14 @@ test('normaliseStation: keeps the EA\'s own latest flow where a gauge publishes 
     assert.equal(api.normaliseStation({ ...real, measures }, STATIONS.find(x => x.id === '2001')).flow, null);
   }
 });
+
+test('invalid warnings responses fail closed, but a valid empty list stays clear', async () => {
+  for (const response of [{}, { items: [{ floodAreaID: 'A', severityLevel: 99 }] }]) {
+    api.resetForTests();
+    globalThis.fetch = async () => new Response(JSON.stringify(response));
+    await assert.rejects(api.getFloods(), /incomplete warnings response/);
+  }
+  api.resetForTests();
+  installEA({ floods: [] });
+  assert.deepEqual((await api.getFloods()).items, []);
+});

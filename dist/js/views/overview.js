@@ -92,7 +92,7 @@ export function createOverview(ctx) {
     const h1 = change(series, 1);
 
     // Answer first: verdict, then official warnings, then the number.
-    const v = verdict(last ? pos : { key: 'unknown' }, tr, live.floods ? live.floods.items : live.floodsError ? [] : null, live.localAreas);
+    const v = verdict(last ? pos : { key: 'unknown' }, tr, live.floods?.items ?? null, live.localAreas);
     // Never present a snapshot or delayed reading as the river's current state.
     const old = live.status.mode === 'snapshot' || fr.key === 'stale';
     const head = !last ? 'No recent reading' : old ? `Not current · last reading was ${v.headline.toLowerCase()}` : v.headline;
@@ -237,7 +237,7 @@ export function createOverview(ctx) {
         go: () => ctx.openIntel('context'),
       },
       {
-        id: 'warn', label: 'Warnings & alerts', value: live.floods ? active.length : null, unit: '', digits: 0, k: active.length ? 'high' : 'normal',
+        id: 'warn', label: 'Warnings & alerts', value: live.floods ? active.length : null, unit: '', digits: 0, k: !live.floods ? 'unknown' : active.length ? 'high' : 'normal',
         foot: live.floods ? `EA · checked ${fmt.time(live.floods.fetchedAt)}` : live.floodsError ? 'Unavailable' : 'Checking…',
         pop: 'Official Environment Agency flood warnings and alerts in force within 40 km of Worcester. Opens Flood info.',
         go: () => ctx.openIntel('warnings'),

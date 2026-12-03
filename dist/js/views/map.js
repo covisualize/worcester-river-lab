@@ -194,12 +194,15 @@ export function createMapView(ctx) {
 
   async function loadWarnings() {
     try {
+      const warnings = live.floods;
+      if (!warnings) layers.warnings.clearLayers();
       floodAreas ??= await api.getFloodAreas();
-      const active = new Map((live.floods?.items || []).map(f => [f.id, f]));
+      const active = new Map((warnings?.items || []).map(f => [f.id, f]));
       // Warning areas near Worcester, plus any area (incl. large alert areas) with an active message.
       const targets = floodAreas.filter(a => a.type === 'warning' || active.has(a.id));
       for (const f of active.values()) if (!targets.some(a => a.id === f.id)) targets.push({ id: f.id, label: f.area, polygon: f.polygon, type: 'active' });
       const polys = await Promise.allSettled(targets.map(a => api.getPolygon(a.polygon)));
+      if (warnings !== live.floods) return;
       layers.warnings.clearLayers();
       polys.forEach((p, i) => {
         if (p.status !== 'fulfilled') return;
@@ -208,7 +211,7 @@ export function createMapView(ctx) {
         L.geoJSON(p.value, { style: { color, weight: w ? 2 : 1, fillColor: color, fillOpacity: w && w.severityLevel < 4 ? 0.28 : 0.07, dashArray: w ? null : '3 4' } })
           // A function, so the near/elsewhere tag reads the area list as it is when the tooltip opens
           // (it may arrive after the polygons are drawn). Same rule as the Overview and the drawer.
-          .bindTooltip(() => `<b>${esc(a.label)}</b><br>${sev ? `<b style="color:${color}">${esc(sev.label)}</b>` : 'No warning in force'}${sev && sev.key !== 'removed' && live.localAreas ? `<br>${live.localAreas.has(a.id) ? 'Near Worcester' : 'Elsewhere within the 40 km search, not near Worcester'}` : ''}<br><span style="opacity:.7">EA flood warning area ${esc(a.id)}</span>`, { sticky: true })
+          .bindTooltip(() => `<b>${esc(a.label)}</b><br>${sev ? `<b style="color:${color}">${esc(sev.label)}</b>` : warnings ? 'No warning in force' : 'Warning status not available'}${sev && sev.key !== 'removed' && live.localAreas ? `<br>${live.localAreas.has(a.id) ? 'Near Worcester' : 'Elsewhere within the 40 km search, not near Worcester'}` : ''}<br><span style="opacity:.7">EA flood warning area ${esc(a.id)}</span>`, { sticky: true })
           .on('click', () => window.open(`https://check-for-flooding.service.gov.uk/target-area/${encodeURIComponent(a.id)}`, '_blank', 'noopener'))
           .addTo(layers.warnings);
       });
@@ -288,7 +291,7 @@ export function createMapView(ctx) {
     onData() {
       drawStations();
       if (!$('#map-panel').hidden) openPanel(openId || store.get().station);
-      if (warnLoaded) loadWarnings();
+      loadWarnings();
     },
     onMarks(sid) {
       if (openId && !$('#map-panel').hidden && (!sid || sid === openId)) drawPanelMarks(openId);
