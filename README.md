@@ -2,6 +2,10 @@
 
 **Unofficial River Severn tracker for Worcester** — a static, no-build web app (served from `dist/`) built on Environment Agency open data. It shows the latest verified river levels, official flood warnings, nearby gauges, an interactive map, 26 years of history and explainable charts. It does **not** forecast floods.
 
+## Data case study
+
+[Two readings missing](dist/case-study.html) is an interactive walkthrough of a real gap in the Diglis gauge archive from February 2020. It shows the original observations, the project’s gap rule, and why gauge data and official warnings are kept separate. It is historical, not a live view or a forecast.
+
 ## Milestone 4: interactive intelligence dashboard
 
 `dist/index.html` is the new dashboard. The original milestone 1–3 page (observation desk, research snapshot explorer, forecasting experiment) is preserved unchanged in function at `dist/lab.html` ("Research lab" in the navigation).

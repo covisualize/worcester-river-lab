@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A Worcester River Lab case study: see how two missing readings appear in the Environment Agency’s February 2020 Diglis archive.">
+  <title>The gap in the river record · Worcester River Lab</title>
+  <link rel="stylesheet" href="app.css">
+  <script>try { document.documentElement.dataset.theme=localStorage.getItem('wr-theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'); } catch {}</script>
+  <style>
+    .case-shell{width:min(100% - 2rem, 58rem);margin-inline:auto}
+    .case-nav{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+    .case-nav a:first-child{font-weight:700}
+    .case-nav a:last-child{font-size:13px;color:var(--muted)}
+    .case-hero{padding:clamp(32px,7vw,76px) 0 24px}
+    .case-hero h1{font-size:clamp(38px,7.4vw,76px);max-width:13ch;line-height:1.02;margin:12px 0 16px;text-wrap:balance}
+    .case-hero .lede{max-width:61ch;margin:0}
+    .case-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(14px, 3vw, 26px);box-shadow:var(--shadow);margin:0}
+    .case-panel-head{display:flex;align-items:start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .case-panel-head p{margin-top:4px}
+    .case-panel button{min-height:36px}
+    .case-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 4px}
+    .case-metrics div{border-top:1px solid var(--line);padding-top:9px}
+    .case-metrics dt{color:var(--muted);font-size:12px}
+    .case-metrics dd{margin:2px 0 0;font:600 clamp(15px,3.4vw,22px)/1.2 var(--mono)}
+    .case-chart{width:100%;margin-top:16px;color:var(--muted);min-height:230px}
+    .case-chart svg{width:100%;height:auto;font:12px var(--mono);overflow:hidden}
+    .case-chart text{fill:currentColor}
+    .case-chart .grid{stroke:var(--line)}
+    .case-chart .trace{stroke:var(--water);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .case-chart .gap{fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:3 4;stroke-opacity:.7}
+    .case-chart .edge{fill:var(--water);stroke:var(--surface);stroke-width:1.4}
+    .case-chart .end-value{fill:var(--text);font-weight:700}
+    .case-caption{max-width:72ch;margin-top:4px}
+    .case-context{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:32px 0}
+    .case-context section{border-top:1px solid var(--line);padding-top:12px}
+    .case-context p{margin-top:8px;color:var(--muted)}
+    .case-sources{border-top:1px solid var(--line);padding:20px 0 35px}
+    .case-sources p{margin-top:8px}
+    @media(max-width:620px){.case-context{grid-template-columns:1fr;gap:15px}.case-chart{min-height:0}.case-metrics{gap:6px}.case-metrics dt{font-size:11px}}
+  </style>
+  <script type="module" src="js/case-study.js"></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<header class="case-shell case-nav">
+  <a href="./">← Worcester River Lab</a>
+  <a href="https://check-for-flooding.service.gov.uk/">Current official flood warnings</a>
+</header>
+<main id="main" class="case-shell">
+  <div class="case-hero">
+    <span class="eyebrow">Data case study · historical, not live</span>
+    <h1>Two readings missing.</h1>
+    <p class="lede">On 13 February 2020, the Environment Agency’s Diglis archive goes from 12:00 to 12:45 without a reading in between. A continuous line would suggest we knew what the Severn did in those 45 minutes. We don’t.</p>
+  </div>
+  <figure class="case-panel" aria-labelledby="chart-heading">
+    <div class="case-panel-head">
+      <div><h2 id="chart-heading">Diglis gauge · 6 to 16 February 2020</h2><p class="note">Water level in metres above the station datum · GMT</p></div>
+      <div id="case-controls" class="seg" role="group" aria-label="Chart window" hidden>
+        <button type="button" data-mode="gap" aria-pressed="true">Zoom on the gap</button>
+        <button type="button" data-mode="full" aria-pressed="false">Full 10 days</button>
+      </div>
+    </div>
+    <dl class="case-metrics">
+      <div><dt>Last reading before gap</dt><dd>3.824 m</dd></div>
+      <div><dt>Between readings</dt><dd>45 min</dd></div>
+      <div><dt>First reading after gap</dt><dd>3.843 m</dd></div>
+    </dl>
+    <div id="case-chart" class="case-chart"></div>
+    <figcaption class="case-caption note" id="case-summary" aria-live="polite">12:15 and 12:30 GMT have no observation in this archive. The absence of a reading tells us nothing about the river level at that time.</figcaption>
+  </figure>
+  <div class="case-context">
+    <section>
+      <span class="kicker">01 / THE RECORD</span><h2>Use the timestamps</h2>
+      <p>There are 959 readings out of 961 expected 15-minute slots in this window, including both endpoints. The example keeps the archive’s original timestamps. We do not know why those two readings are missing.</p>
+    </section>
+    <section>
+      <span class="kicker">02 / THE DESIGN</span><h2>Show the gap</h2>
+      <p>The dashboard breaks its chart line when more than 30 minutes separate observations. It also labels delayed readings and cached fallback data separately. These are rules set by this project, not Environment Agency thresholds.</p>
+    </section>
+    <section>
+      <span class="kicker">03 / THE LIMIT</span><h2>Keep warnings separate</h2>
+      <p>A gauge reading describes water height at one place and time. It is not a flood warning, a prediction, or a property-level risk estimate. Use the <a href="https://check-for-flooding.service.gov.uk/">official GOV.UK service</a> for current warnings.</p>
+    </section>
+  </div>
+  <footer class="case-sources">
+    <h2>Source and method</h2>
+    <p class="note">This example uses the <a href="data/demo-feb2020.json">project’s archived snapshot</a> from <a href="https://environment.data.gov.uk/hydrology/doc/reference">Environment Agency Hydrology</a>, Diglis station 2085, 6 February 18:00 to 16 February 18:00 GMT. The archive was retrieved on 20 October 2026. It contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
+    <p class="note">Worcester River Lab is independent. This page makes no live requests for observations or flood warnings.</p>
+  </footer>
+</main>
+</body>
+</html>
